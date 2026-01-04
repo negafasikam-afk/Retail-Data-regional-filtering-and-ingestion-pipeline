@@ -1,0 +1,431 @@
+{
+    "name": "econ_data_flow",
+    "objectId": "491386fd-2fdb-4df2-8cff-41248c6f9968",
+    "properties": {
+        "activities": [
+            {
+                "name": "Get metadata for retail",
+                "type": "GetMetadata",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "fieldList": [
+                        "childItems"
+                    ],
+                    "datasetSettings": {
+                        "annotations": [],
+                        "linkedService": {
+                            "name": "mylakehouse",
+                            "properties": {
+                                "annotations": [],
+                                "type": "Lakehouse",
+                                "typeProperties": {
+                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                    "rootFolder": "Files"
+                                }
+                            }
+                        },
+                        "type": "Excel",
+                        "typeProperties": {
+                            "sheetName": "Sheet1",
+                            "location": {
+                                "type": "LakehouseLocation",
+                                "folderPath": "Retail Data"
+                            }
+                        },
+                        "schema": []
+                    },
+                    "storeSettings": {
+                        "type": "LakehouseReadSettings",
+                        "recursive": true,
+                        "enablePartitionDiscovery": false
+                    }
+                }
+            },
+            {
+                "name": "Filter Retail data for Europe",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "Get metadata for retail",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Get metadata for retail').output.childItems",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@contains(item().name,'Europe' )",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Filter Retail data for North America",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "Get metadata for retail",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Get metadata for retail').output.childItems",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@contains(item().name,'NorthAmerica' )",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Filter Retail data for Oceania",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "Get metadata for retail",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Get metadata for retail').output.childItems",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@contains(item().name,'Oceania' )",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "ForEach Retail data for Europe",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "Filter Retail data for Europe",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Filter Retail data for Europe').output.Value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Copy Retail data for Europe",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "ExcelSource",
+                                    "storeSettings": {
+                                        "type": "LakehouseReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "linkedService": {
+                                            "name": "mylakehouse",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                                    "rootFolder": "Files"
+                                                }
+                                            }
+                                        },
+                                        "type": "Excel",
+                                        "typeProperties": {
+                                            "sheetName": "Sheet1",
+                                            "location": {
+                                                "type": "LakehouseLocation",
+                                                "folderPath": "Retail Data"
+                                            }
+                                        },
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "OverwriteSchema",
+                                    "partitionOption": "None",
+                                    "applyVOrder": true,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "linkedService": {
+                                            "name": "mylakehouse",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                                    "rootFolder": "Tables"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "Sales",
+                                            "table": "Retail_Europe"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "ForEach Retail data for North America",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "Filter Retail data for North America",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Filter Retail data for North America').output.Value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Copy Retail data for North America",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "ExcelSource",
+                                    "storeSettings": {
+                                        "type": "LakehouseReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "linkedService": {
+                                            "name": "mylakehouse",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                                    "rootFolder": "Files"
+                                                }
+                                            }
+                                        },
+                                        "type": "Excel",
+                                        "typeProperties": {
+                                            "sheetName": "Sheet1",
+                                            "location": {
+                                                "type": "LakehouseLocation",
+                                                "folderPath": "Retail Data"
+                                            }
+                                        },
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "OverwriteSchema",
+                                    "partitionOption": "None",
+                                    "applyVOrder": true,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "linkedService": {
+                                            "name": "mylakehouse",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                                    "rootFolder": "Tables"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "Sales",
+                                            "table": "Retail_NorthAmerica"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "ForEach Retail data for Oceania",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "Filter Retail data for Oceania",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Filter Retail data for Oceania').output.Value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Copy Retail data for Oceania",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "ExcelSource",
+                                    "storeSettings": {
+                                        "type": "LakehouseReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "linkedService": {
+                                            "name": "mylakehouse",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                                    "rootFolder": "Files"
+                                                }
+                                            }
+                                        },
+                                        "type": "Excel",
+                                        "typeProperties": {
+                                            "sheetName": "Sheet1",
+                                            "location": {
+                                                "type": "LakehouseLocation",
+                                                "folderPath": "Retail Data"
+                                            }
+                                        },
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "Append",
+                                    "partitionOption": "None",
+                                    "applyVOrder": true,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "linkedService": {
+                                            "name": "mylakehouse",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "5a7f0ac0-ae38-4de6-8849-4e7d07a81297",
+                                                    "artifactId": "dd1fdf75-262b-4241-947d-f29e89f36ed7",
+                                                    "rootFolder": "Tables"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "Sales",
+                                            "table": "Retail_Oceania"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "cfca0956-8f91-47c3-90cd-27b0eadd9b36",
+        "lastPublishTime": "2026-01-02T22:41:12Z"
+    }
+}
